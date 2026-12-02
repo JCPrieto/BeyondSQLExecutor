@@ -1,5 +1,8 @@
 # Changelog
 
+* 1.6.6
+  * Actualización de MariaDB Connector/J a `3.5.11`, que corrige la exposición de la contraseña en la URL de los metadatos de conexión.
+
 * 1.6.5
   * Actualización de AWS SDK `rds` y `sts` a `2.55.7`, DBus Java core y transporte nativo a `5.2.2`
     y SLF4J Simple a `2.0.20`.
