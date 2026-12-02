@@ -1,5 +1,10 @@
 # Changelog
 
+* 1.6.5
+  * Actualización de AWS SDK `rds` y `sts` a `2.55.7`, DBus Java core y transporte nativo a `5.2.2`
+    y SLF4J Simple a `2.0.20`.
+  * Actualización del Gradle Wrapper a `9.8.0` con Java 25.
+
 * 1.6.4
   * Actualización de AWS SDK `rds`/`sts` a `2.55.2` y de DBus Java core/transporte nativo a `5.2.1`,
     manteniendo alineadas las versiones de cada familia de dependencias.
