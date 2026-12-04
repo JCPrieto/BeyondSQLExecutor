@@ -1,5 +1,9 @@
 # Changelog
 
+* 1.6.7
+  * Actualización de Gson a `2.15.0`.
+  * Actualización del controlador JDBC de PostgreSQL a `42.7.15`, que incorpora correcciones de seguridad.
+
 * 1.6.6
   * Actualización de MariaDB Connector/J a `3.5.11`, que corrige la exposición de la contraseña en la URL de los metadatos de conexión.
 
