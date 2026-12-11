@@ -1,5 +1,8 @@
 # Changelog
 
+* 1.6.8
+  * Actualización de MySQL Connector/J a `26.10.0` y Apache Commons Lang a `3.22.0`.
+
 * 1.6.7
   * Actualización de Gson a `2.15.0`.
   * Actualización del controlador JDBC de PostgreSQL a `42.7.15`, que incorpora correcciones de seguridad.
