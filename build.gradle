@@ -2,11 +2,11 @@ plugins {
     id 'java'
     id 'application'
     id "jacoco"
-    id "org.sonarqube" version "7.5.0.8588"
+    id "org.sonarqube" version "7.6.0.18749"
 }
 
 group = 'es.jklabs'
-version = project.findProperty('appVersion') ?: '1.6.8'
+version = project.findProperty('appVersion') ?: '1.6.9'
 def appVersion = project.version.toString()
 def runtimeJavaOptions = [
         '-XX:+UseCompactObjectHeaders',
@@ -49,7 +49,7 @@ dependencies {
     implementation 'commons-io:commons-io:2.22.0'
     implementation 'software.amazon.awssdk:rds:2.55.7'
     implementation 'software.amazon.awssdk:sts:2.55.7'
-    implementation 'com.fifesoft:rsyntaxtextarea:4.0.1'
+    implementation 'com.fifesoft:rsyntaxtextarea:4.1.0'
     implementation 'net.java.dev.jna:jna:5.19.1'
     implementation 'net.java.dev.jna:jna-platform:5.19.1'
     implementation 'com.sshtools:two-slices:0.9.7'

@@ -1,5 +1,9 @@
 # Changelog
 
+* 1.6.9
+  * Actualización de RSyntaxTextArea a `4.1.0`, con mejoras de rendimiento al editar líneas largas.
+  * Actualización de SonarScanner para Gradle a `7.6.0.18749`.
+
 * 1.6.8
   * Actualización de MySQL Connector/J a `26.10.0` y Apache Commons Lang a `3.22.0`.
 
