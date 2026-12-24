@@ -48,7 +48,7 @@ dependencies {
     implementation 'org.postgresql:postgresql:42.7.15'
     implementation 'commons-io:commons-io:2.22.0'
     implementation 'software.amazon.awssdk:rds:2.55.7'
-    implementation 'software.amazon.awssdk:sts:2.55.7'
+    implementation 'software.amazon.awssdk:sts:2.61.4'
     implementation 'com.fifesoft:rsyntaxtextarea:4.1.0'
     implementation 'net.java.dev.jna:jna:5.19.1'
     implementation 'net.java.dev.jna:jna-platform:5.19.1'
