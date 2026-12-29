@@ -13,12 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app_version: ${{ steps.version.outputs.app_version }}
+      publish: ${{ steps.tag.outputs.publish }}
     steps:
-      - name: Checkout branch
+      - name: Checkout triggering commit
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
-          ref: refs/heads/main
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 1
       - name: Set up JDK 25
@@ -38,17 +39,35 @@ jobs:
             exit 1
           fi
           echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+      - name: Check existing release tag
+        id: tag
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
+        run: |
+          TAG_REF="refs/tags/v${APP_VERSION}"
+          TAG_REFS=$(git ls-remote --tags origin "$TAG_REF" "${TAG_REF}^{}")
+          TAG_SHA=$(printf '%s\n' "$TAG_REFS" | awk -v ref="$TAG_REF" '$2 == ref {sha=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled != "" ? peeled : sha)}')
+          if [[ -n "$TAG_SHA" && "$TAG_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::warning::v${APP_VERSION} already points to $TAG_SHA; skipping release for $GITHUB_SHA."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Create GitHub release
+        if: ${{ steps.tag.outputs.publish == 'true' }}
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: v${{ steps.version.outputs.app_version }}
           name: v${{ steps.version.outputs.app_version }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
 
   package-installers:
     permissions:
       contents: write
     needs: create-release
+    if: ${{ needs.create-release.outputs.publish == 'true' }}
     strategy:
       matrix:
         include:
@@ -60,11 +79,11 @@ jobs:
           - os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout branch
+      - name: Checkout triggering commit
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
-          ref: refs/heads/main
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 1
       - name: Set up JDK 25
@@ -109,10 +128,23 @@ jobs:
           RENAMED_FILE="build/jpackage/${BASE_NAME}_${{ matrix.linux_suffix }}.deb"
           mv "$DEB_FILE" "$RENAMED_FILE"
           echo "deb_filename=$(basename "$RENAMED_FILE")" >> "$GITHUB_OUTPUT"
+      - name: Verify installer source matches release tag
+        shell: bash
+        env:
+          APP_VERSION: ${{ needs.create-release.outputs.app_version }}
+        run: |
+          TAG_REF="refs/tags/v${APP_VERSION}"
+          TAG_REFS=$(git ls-remote --tags origin "$TAG_REF" "${TAG_REF}^{}")
+          TAG_SHA=$(printf '%s\n' "$TAG_REFS" | awk -v ref="$TAG_REF" '$2 == ref {sha=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled != "" ? peeled : sha)}')
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" || "$TAG_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::Installer source or release tag v${APP_VERSION} does not match $GITHUB_SHA."
+            exit 1
+          fi
       - name: Upload installer to release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: v${{ needs.create-release.outputs.app_version }}
+          target_commitish: ${{ github.sha }}
           files: build/jpackage/*.${{ env.INSTALLER_EXT }}
           fail_on_unmatched_files: true
       - name: Dispatch Ubuntu 22.04 .deb to APT repo updater
