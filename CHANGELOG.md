@@ -1,5 +1,9 @@
 # Changelog
 
+* 1.6.10
+  * Actualización de AWS SDK `rds` y `sts` a `2.61.4`.
+  * Actualización del Gradle Wrapper a `9.9.4`.
+
 * 1.6.9
   * Actualización de RSyntaxTextArea a `4.1.0`, con mejoras de rendimiento al editar líneas largas.
   * Actualización de SonarScanner para Gradle a `7.6.0.18749`.
